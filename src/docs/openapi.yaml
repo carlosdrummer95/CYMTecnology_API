@@ -1,0 +1,152 @@
+openapi: 3.0.0
+info:
+  title: CYM Tech API
+  version: 1.0.0
+  description: API de ventas de computadores y electrónicos (Registro/Login y CRUD de productos).
+servers:
+  - url: http://localhost:3000
+
+paths:
+  /api/auth/register:
+    post:
+      summary: Registrar un nuevo usuario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  example: Andres Atencia
+                email:
+                  type: string
+                  example: user@correo.com
+                password:
+                  type: string
+                  example: admin123
+      responses:
+        '201':
+          description: Usuario creado
+        '400':
+          description: Email ya registrado
+
+  /api/auth/login:
+    post:
+      summary: Iniciar sesión
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  example: user@correo.com
+                password:
+                  type: string
+                  example: admin123
+      responses:
+        '200':
+          description: Devuelve token JWT
+        '400':
+          description: Credenciales inválidas
+
+  /api/products:
+    get:
+      summary: Listar todos los productos
+      responses:
+        '200':
+          description: Lista de productos
+    post:
+      summary: Crear un producto
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  example: Laptop CYM Pro
+                description:
+                  type: string
+                  example: Laptop 16GB RAM, SSD 512GB
+                price:
+                  type: number
+                  example: 2500.00
+                stock:
+                  type: integer
+                  example: 10
+      responses:
+        '201':
+          description: Producto creado
+
+  /api/products/{id}:
+    get:
+      summary: Obtener un producto por ID
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: string
+          required: true
+          description: ID del producto (Mongo ObjectId)
+      responses:
+        '200':
+          description: Producto encontrado
+        '404':
+          description: No encontrado
+    put:
+      summary: Actualizar producto por ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: string
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                description:
+                  type: string
+                price:
+                  type: number
+                stock:
+                  type: integer
+      responses:
+        '200':
+          description: Producto actualizado
+    delete:
+      summary: Eliminar producto por ID
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: Producto eliminado
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
